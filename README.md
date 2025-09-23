@@ -201,5 +201,5 @@ Blender Foundation: オープンソース3D創作ツール
 Unity Technologies: インタラクティブ可視化エンジン
 
 📞 Contact / サポート
-English: support@rugby-ai.com | Discord: Join
-日本語: support-ja@rugby-ai.com | Discord: 参加
+English: xiaotianle.top | Discord: Join
+日本語: xiaotianle.top | Discord: 参加
