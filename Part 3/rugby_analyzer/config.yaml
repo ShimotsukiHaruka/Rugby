@@ -1,0 +1,7 @@
+data:
+  video_path: "D:/rugby_analyzer/data/videos/input.mp4"
+  output_dir: "D:/rugby_analyzer/data/output"
+yolo:
+  weights: "D:/rugby_analyzer/data/models/yolov5s.pt"
+  img_size: 640
+  conf_thres: 0.25

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>触式橄榄球球员位置预测系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .animate-slideIn { animation: slideIn 0.3s ease-out; }
+        .animate-pulse { animation: pulse 1.5s infinite; }
+        .animate-button:hover { transform: scale(1.05); transition: transform 0.2s; }
+        .animate-button:active { transform: scale(0.95); }
+        .progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .input-feedback {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        .input-error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+        }
+        .input-success {
+            border-color: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        .position-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-left: 4px solid #3b82f6;
+        }
+        .talent-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .talent-high {
+            background-color: #10b981;
+            color: white;
+        }
+        .talent-medium {
+            background-color: #f59e0b;
+            color: white;
+        }
+        .talent-low {
+            background-color: #ef4444;
+            color: white;
+        }
+        .skill-meter {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        .skill-meter-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+        .skill-meter-high {
+            background-color: #10b981;
+        }
+        .skill-meter-medium {
+            background-color: #f59e0b;
+        }
+        .skill-meter-low {
+            background-color: #ef4444;
+        }
+        .test-info {
+            background-color: #f8fafc;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        .test-info.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        .radar-chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        .position-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+            color: white;
+        }
+        .link {
+            color: #3b82f6;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .link:hover {
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-6 md:p-8 rounded-xl shadow-xl w-full max-w-4xl animate-slideIn">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-blue-600 mb-2">触式橄榄球球员位置预测系统</h1>
+            <p class="text-gray-500 text-sm">输入球员的体能和技术数据，获取最适合的触式橄榄球位置推荐</p>
+        </div>
+
+        <!-- 进度指示器 -->
+        <div class="progress-bar mb-4"></div>
+
+        <!-- 错误提示 -->
+        <div id="errorContainer" class="mb-4 hidden">
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                <p id="errorMessage" class="text-red-700"></p>
+            </div>
+        </div>
+
+        <!-- 表单 -->
+        <form method="POST" class="space-y-4" id="playerForm" novalidate>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="speed_40m">40米冲刺时间（秒）</span>
+                    </label>
+                    <input type="number" step="0.1" name="speed_40m" min="4.0" max="7.0" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 5.2">
+                    <div class="input-feedback text-red-500" id="speed_40m_error">请输入4.0-7.0之间的数值</div>
+                    <div class="test-info" id="speed_40m_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>在标准田径场上测量球员从静止状态跑完40米所需的时间。测试3次取最佳成绩。</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="durance_yoyo">Yo-Yo耐力测试（水平）</span>
+                    </label>
+                    <input type="number" step="0.1" name="durance_yoyo" min="10" max="22" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 16.5">
+                    <div class="input-feedback text-red-500" id="durance_yoyo_error">请输入10-22之间的数值</div>
+                    <div class="test-info" id="durance_yoyo_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>使用Yo-Yo间歇恢复测试，球员在20米距离内按音频提示进行往返跑。测试持续到球员无法跟上节奏为止。</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="agility_ttest">T-test敏捷性（秒）</span>
+                    </label>
+                    <input type="number" step="0.1" name="agility_ttest" min="9.0" max="15.0" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 11.5">
+                    <div class="input-feedback text-red-500" id="agility_ttest_error">请输入9.0-15.0之间的数值</div>
+                    <div class="test-info" id="agility_ttest_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>设置4个锥桶形成T字形。球员从起点向前跑10码，侧滑步5码到左侧锥桶，再侧滑步10码到右侧锥桶，最后侧滑步5码回中心锥桶，后退跑回起点。</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="pass_success_rate">传球成功率（%）</span>
+                    </label>
+                    <input type="number" step="1" name="pass_success_rate" min="50" max="100" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 85">
+                    <div class="input-feedback text-red-500" id="pass_success_rate_error">请输入50-100之间的数值</div>
+                    <div class="test-info" id="pass_success_rate_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>在10米距离设置目标区域，球员尝试传球30次，计算成功传到目标区域的次数比例。</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="tackle_success_rate">触杀成功率（%）</span>
+                    </label>
+                    <input type="number" step="1" name="tackle_success_rate" min="50" max="100" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 75">
+                    <div class="input-feedback text-red-500" id="tackle_success_rate_error">请输入50-100之间的数值</div>
+                    <div class="test-info" id="tackle_success_rate_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>在5x5米区域内，防守球员面对进攻球员的突破尝试，进行20次触杀防守，计算成功触杀的比例。</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <span class="link test-link" data-test="dribble_success_rate">突破成功率（%）</span>
+                    </label>
+                    <input type="number" step="1" name="dribble_success_rate" min="50" max="100" 
+                           class="w-full p-3 border rounded-lg shadow-sm focus:ring-2 focus:ring-blue-400 transition-all" 
+                           required placeholder="如: 70">
+                    <div class="input-feedback text-red-500" id="dribble_success_rate_error">请输入50-100之间的数值</div>
+                    <div class="test-info" id="dribble_success_rate_info">
+                        <p class="text-sm text-gray-600"><strong>测试方法：</strong>设置障碍物模拟防守球员，进攻球员带球突破，尝试20次，计算成功突破的比例。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 animate-button flex items-center justify-center" id="submitBtn">
+                <span id="submitText">分析推荐位置</span>
+                <svg id="submitSpinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+        </form>
+
+        <!-- 结果显示 -->
+        <div id="resultContainer" class="mt-6 hidden">
+            <div class="position-card p-4 rounded-lg mb-4">
+                <div class="flex items-center mb-2">
+                    <div class="position-icon bg-blue-500" id="positionIcon">?</div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-blue-700">推荐位置：<span id="positionResult"></span></h2>
+                        <div class="flex items-center mt-1">
+                            <span class="text-sm text-gray-600">综合天赋评分：</span>
+                            <span id="talentScore" class="ml-2 font-bold text-lg"></span>
+                            <span id="talentLevel" class="talent-badge ml-2"></span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 text-sm" id="positionDescription"></p>
+            </div>
+            
+            <!-- 数据可视化 -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-700 mb-3">技能雷达图</h3>
+                <div class="radar-chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-gray-700 mb-3">技能分析</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between">
+                            <span>速度与爆发力</span>
+                            <span id="speedScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="speedMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>耐力与体能</span>
+                            <span id="enduranceScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="enduranceMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>敏捷性与变向能力</span>
+                            <span id="agilityScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="agilityMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>传球技术</span>
+                            <span id="passingScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="passingMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>防守与触杀能力</span>
+                            <span id="defenseScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="defenseMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between">
+                            <span>突破与持球能力</span>
+                            <span id="offenseScore" class="font-medium"></span>
+                        </div>
+                        <div class="skill-meter">
+                            <div id="offenseMeter" class="skill-meter-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="suggestionsContainer" class="hidden">
+                <h3 class="text-lg font-medium text-gray-700 mb-2">改进建议：</h3>
+                <ul id="suggestionsList" class="list-disc pl-5 text-gray-600 space-y-1"></ul>
+            </div>
+            
+            <div id="noSuggestions" class="hidden">
+                <p class="text-gray-600">该球员数据均衡，暂无特定改进建议。</p>
+            </div>
+            
+            <button id="resetButton" class="w-full mt-4 bg-gray-200 text-gray-700 p-2 rounded-lg hover:bg-gray-300 animate-button">
+                重新分析
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('playerForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const submitText = document.getElementById('submitText');
+            const submitSpinner = document.getElementById('submitSpinner');
+            const errorContainer = document.getElementById('errorContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            const resultContainer = document.getElementById('resultContainer');
+            const positionResult = document.getElementById('positionResult');
+            const positionIcon = document.getElementById('positionIcon');
+            const positionDescription = document.getElementById('positionDescription');
+            const talentScore = document.getElementById('talentScore');
+            const talentLevel = document.getElementById('talentLevel');
+            const suggestionsContainer = document.getElementById('suggestionsContainer');
+            const suggestionsList = document.getElementById('suggestionsList');
+            const noSuggestions = document.getElementById('noSuggestions');
+            const resetButton = document.getElementById('resetButton');
+            const progressBar = document.querySelector('.progress-bar');
+            
+            // 技能评分元素
+            const speedScore = document.getElementById('speedScore');
+            const enduranceScore = document.getElementById('enduranceScore');
+            const agilityScore = document.getElementById('agilityScore');
+            const passingScore = document.getElementById('passingScore');
+            const defenseScore = document.getElementById('defenseScore');
+            const offenseScore = document.getElementById('offenseScore');
+            
+            // 技能进度条元素
+            const speedMeter = document.getElementById('speedMeter');
+            const enduranceMeter = document.getElementById('enduranceMeter');
+            const agilityMeter = document.getElementById('agilityMeter');
+            const passingMeter = document.getElementById('passingMeter');
+            const defenseMeter = document.getElementById('defenseMeter');
+            const offenseMeter = document.getElementById('offenseMeter');
+            
+            // 测试信息显示
+            const testLinks = document.querySelectorAll('.test-link');
+            testLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const testId = this.getAttribute('data-test');
+                    const infoElement = document.getElementById(`${testId}_info`);
+                    
+                    // 隐藏所有测试信息
+                    document.querySelectorAll('.test-info').forEach(info => {
+                        info.classList.remove('active');
+                    });
+                    
+                    // 显示当前测试信息
+                    infoElement.classList.add('active');
+                });
+            });
+            
+            // 点击其他地方隐藏测试信息
+            document.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('test-link')) {
+                    document.querySelectorAll('.test-info').forEach(info => {
+                        info.classList.remove('active');
+                    });
+                }
+            });
+            
+            // 输入验证
+            const inputs = form.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('blur', validateInput);
+                input.addEventListener('input', clearError);
+            });
+            
+            // 表单提交处理
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // 验证所有输入
+                let isValid = true;
+                inputs.forEach(input => {
+                    if (!validateInput({ target: input })) {
+                        isValid = false;
+                    }
+                });
+                
+                if (!isValid) {
+                    showError('请检查输入数据是否有效');
+                    return;
+                }
+                
+                // 显示加载状态
+                setLoadingState(true);
+                
+                try {
+                    // 模拟API调用延迟
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    // 获取表单数据
+                    const formData = new FormData(form);
+                    const playerData = Object.fromEntries(formData.entries());
+                    
+                    // 模拟位置推荐逻辑
+                    const result = simulatePositionRecommendation(playerData);
+                    
+                    // 显示结果
+                    displayResult(result);
+                    
+                } catch (err) {
+                    showError('分析失败，请稍后重试');
+                } finally {
+                    setLoadingState(false);
+                }
+            });
+            
+            // 重置按钮
+            resetButton.addEventListener('click', () => {
+                resultContainer.classList.add('hidden');
+                form.reset();
+                progressBar.style.width = '0%';
+                clearErrors();
+                
+                // 重置所有输入框样式
+                inputs.forEach(input => {
+                    input.classList.remove('input-error', 'input-success');
+                });
+                
+                // 隐藏所有测试信息
+                document.querySelectorAll('.test-info').forEach(info => {
+                    info.classList.remove('active');
+                });
+            });
+            
+            // 验证单个输入
+            function validateInput(e) {
+                const input = e.target;
+                const value = parseFloat(input.value);
+                const min = parseFloat(input.min);
+                const max = parseFloat(input.max);
+                const errorElement = document.getElementById(`${input.name}_error`);
+                
+                if (isNaN(value) || value < min || value > max) {
+                    input.classList.add('input-error');
+                    input.classList.remove('input-success');
+                    errorElement.style.display = 'block';
+                    return false;
+                } else {
+                    input.classList.remove('input-error');
+                    input.classList.add('input-success');
+                    errorElement.style.display = 'none';
+                    return true;
+                }
+            }
+            
+            // 清除输入错误状态
+            function clearError(e) {
+                const input = e.target;
+                input.classList.remove('input-error', 'input-success');
+                document.getElementById(`${input.name}_error`).style.display = 'none';
+                clearErrors();
+            }
+            
+            // 清除所有错误
+            function clearErrors() {
+                errorContainer.classList.add('hidden');
+            }
+            
+            // 显示错误消息
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorContainer.classList.remove('hidden');
+                errorContainer.classList.add('animate-slideIn');
+            }
+            
+            // 设置加载状态
+            function setLoadingState(loading) {
+                if (loading) {
+                    submitBtn.disabled = true;
+                    submitText.textContent = '分析中...';
+                    submitSpinner.classList.remove('hidden');
+                    
+                    // 进度条动画
+                    let width = 0;
+                    const interval = setInterval(() => {
+                        if (width >= 90) {
+                            clearInterval(interval);
+                        } else {
+                            width += 5;
+                            progressBar.style.width = width + '%';
+                        }
+                    }, 100);
+                } else {
+                    submitBtn.disabled = false;
+                    submitText.textContent = '分析推荐位置';
+                    submitSpinner.classList.add('hidden');
+                    progressBar.style.width = '100%';
+                    
+                    // 进度条重置
+                    setTimeout(() => {
+                        progressBar.style.width = '0%';
+                    }, 1000);
+                }
+            }
+            
+            // 显示结果
+            function displayResult(result) {
+                // 设置位置推荐
+                positionResult.textContent = result.position;
+                positionIcon.textContent = result.positionIcon;
+                positionDescription.textContent = result.positionDescription;
+                
+                // 设置天赋评分
+                talentScore.textContent = result.talentScore + '/10';
+                talentLevel.textContent = result.talentLevel;
+                talentLevel.className = 'talent-badge ml-2 ';
+                
+                if (result.talentLevel === '高天赋') {
+                    talentLevel.classList.add('talent-high');
+                } else if (result.talentLevel === '中等天赋') {
+                    talentLevel.classList.add('talent-medium');
+                } else {
+                    talentLevel.classList.add('talent-low');
+                }
+                
+                // 更新技能评分和进度条
+                updateSkillDisplay(speedScore, speedMeter, result.skills.speed, '速度与爆发力');
+                updateSkillDisplay(enduranceScore, enduranceMeter, result.skills.endurance, '耐力与体能');
+                updateSkillDisplay(agilityScore, agilityMeter, result.skills.agility, '敏捷性与变向能力');
+                updateSkillDisplay(passingScore, passingMeter, result.skills.passing, '传球技术');
+                updateSkillDisplay(defenseScore, defenseMeter, result.skills.defense, '防守与触杀能力');
+                updateSkillDisplay(offenseScore, offenseMeter, result.skills.offense, '突破与持球能力');
+                
+                // 创建雷达图
+                createRadarChart(result.skills);
+                
+                // 显示建议
+                if (result.suggestions && result.suggestions.length > 0) {
+                    suggestionsList.innerHTML = '';
+                    result.suggestions.forEach(suggestion => {
+                        const li = document.createElement('li');
+                        li.textContent = suggestion;
+                        li.classList.add('animate-slideIn');
+                        suggestionsList.appendChild(li);
+                    });
+                    suggestionsContainer.classList.remove('hidden');
+                    noSuggestions.classList.add('hidden');
+                } else {
+                    suggestionsContainer.classList.add('hidden');
+                    noSuggestions.classList.remove('hidden');
+                }
+                
+                resultContainer.classList.remove('hidden');
+                resultContainer.classList.add('animate-slideIn');
+                
+                // 滚动到结果区域
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            // 更新技能显示
+            function updateSkillDisplay(scoreElement, meterElement, score, skillName) {
+                scoreElement.textContent = `${skillName}: ${score}/10`;
+                
+                // 设置进度条宽度和颜色
+                meterElement.style.width = `${score * 10}%`;
+                meterElement.className = 'skill-meter-fill';
+                
+                if (score >= 8) {
+                    meterElement.classList.add('skill-meter-high');
+                } else if (score >= 5) {
+                    meterElement.classList.add('skill-meter-medium');
+                } else {
+                    meterElement.classList.add('skill-meter-low');
+                }
+            }
+            
+            // 创建雷达图
+            function createRadarChart(skills) {
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                
+                // 如果已有图表实例，先销毁
+                if (window.radarChartInstance) {
+                    window.radarChartInstance.destroy();
+                }
+                
+                window.radarChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['速度与爆发力', '耐力与体能', '敏捷性与变向', '传球技术', '防守与触杀', '突破与持球'],
+                        datasets: [{
+                            label: '球员技能评估',
+                            data: [
+                                skills.speed,
+                                skills.endurance,
+                                skills.agility,
+                                skills.passing,
+                                skills.defense,
+                                skills.offense
+                            ],
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            pointBackgroundColor: 'rgb(59, 130, 246)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(59, 130, 246)'
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 10,
+                                ticks: {
+                                    stepSize: 2
+                                }
+                            }
+                        },
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+            
+            // 模拟位置推荐逻辑
+            function simulatePositionRecommendation(playerData) {
+                // 转换为数值
+                const speed = parseFloat(playerData.speed_40m);
+                const endurance = parseFloat(playerData.durance_yoyo);
+                const agility = parseFloat(playerData.agility_ttest);
+                const passing = parseFloat(playerData.pass_success_rate);
+                const tackling = parseFloat(playerData.tackle_success_rate);
+                const dribbling = parseFloat(playerData.dribble_success_rate);
+                
+                // 计算各项技能评分（1-10分）
+                const speedScore = Math.max(1, Math.min(10, Math.round((7 - speed) * 3.33)));
+                const enduranceScore = Math.max(1, Math.min(10, Math.round((endurance - 10) * 0.83)));
+                const agilityScore = Math.max(1, Math.min(10, Math.round((15 - agility) * 1.67)));
+                const passingScore = Math.max(1, Math.min(10, Math.round((passing - 50) * 0.2)));
+                const defenseScore = Math.max(1, Math.min(10, Math.round((tackling - 50) * 0.2)));
+                const offenseScore = Math.max(1, Math.min(10, Math.round((dribbling - 50) * 0.2)));
+                
+                // 计算综合天赋分数
+                const totalScore = (
+                    speedScore * 0.15 +
+                    enduranceScore * 0.15 +
+                    agilityScore * 0.15 +
+                    passingScore * 0.15 +
+                    defenseScore * 0.20 +
+                    offenseScore * 0.20
+                );
+                
+                // 确定天赋等级
+                let talentLevel = '';
+                if (totalScore >= 8.0) {
+                    talentLevel = '高天赋';
+                } else if (totalScore >= 6.0) {
+                    talentLevel = '中等天赋';
+                } else {
+                    talentLevel = '需加强训练';
+                }
+                
+                // 位置推荐逻辑 - 只保留三个位置
+                let position = '';
+                let positionIcon = '';
+                let positionDescription = '';
+                
+                // 计算各位置得分
+                const wingerScore = speedScore * 0.3 + offenseScore * 0.3 + agilityScore * 0.2 + enduranceScore * 0.2;
+                const linkScore = passingScore * 0.3 + agilityScore * 0.25 + enduranceScore * 0.25 + defenseScore * 0.2;
+                const middleScore = defenseScore * 0.25 + offenseScore * 0.25 + enduranceScore * 0.2 + passingScore * 0.15 + speedScore * 0.15;
+                
+                // 选择得分最高的位置
+                if (wingerScore >= linkScore && wingerScore >= middleScore) {
+                    position = '边锋 (Winger)';
+                    positionIcon = 'W';
+                    positionDescription = '边锋需要极快的速度和出色的突破能力，负责在边路创造得分机会。';
+                } else if (linkScore >= wingerScore && linkScore >= middleScore) {
+                    position = '中场 (Link)';
+                    positionIcon = 'L';
+                    positionDescription = '中场球员需要出色的传球技术和战术意识，是球队的组织核心。';
+                } else {
+                    position = '中锋 (Middle)';
+                    positionIcon = 'M';
+                    positionDescription = '中锋需要全面的攻防能力，是球队的中坚力量。';
+                }
+                
+                // 生成改进建议
+                const suggestions = [];
+                
+                if (speedScore < 6) {
+                    suggestions.push('加强短距离冲刺训练，提高爆发力');
+                }
+                
+                if (enduranceScore < 6) {
+                    suggestions.push('增加有氧耐力训练，提高比赛持久力');
+                }
+                
+                if (agilityScore < 6) {
+                    suggestions.push('加强变向和敏捷性训练，提高场上机动性');
+                }
+                
+                if (passingScore < 6) {
+                    suggestions.push('提高传球准确性和多样性，增强组织能力');
+                }
+                
+                if (defenseScore < 6) {
+                    suggestions.push('加强触杀技术和防守站位，提高防守效率');
+                }
+                
+                if (offenseScore < 6) {
+                    suggestions.push('提高持球突破和变向能力，增强进攻威胁');
+                }
+                
+                if (suggestions.length === 0 && totalScore >= 8) {
+                    suggestions.push('各项能力均衡，继续保持训练，重点提升战术意识');
+                }
+                
+                return {
+                    position,
+                    positionIcon,
+                    positionDescription,
+                    talentScore: totalScore.toFixed(1),
+                    talentLevel,
+                    skills: {
+                        speed: speedScore,
+                        endurance: enduranceScore,
+                        agility: agilityScore,
+                        passing: passingScore,
+                        defense: defenseScore,
+                        offense: offenseScore
+                    },
+                    suggestions
+                };
+            }
+        });
+    </script>
+</body>
+</html>
