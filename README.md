@@ -1,98 +1,93 @@
-Touch Rugby AI Coach Platform / タッチラグビーAIコーチプラットフォーム
+# Touch Rugby AI Coach Platform / タッチラグビーAIコーチプラットフォーム
+
 A comprehensive AI-powered coaching system for Touch Rugby, featuring 3D tactical visualization, player assessment, and match analysis.
+
 タッチラグビーのための総合AIコーチングシステム。3D戦術可視化、選手評価、試合分析を特徴とします。
 
+![Status](https://img.shields.io/badge/Status-In%20Development-blue)
+![Python](https://img.shields.io/badge/Python-3.8%2B-green)
+![Blender](https://img.shields.io/badge/Blender-3.0%2B-orange)
+![Unity](https://img.shields.io/badge/Unity-2022%2B-lightgrey)
 
-🌟 Features / 特徴
-3D Tactics Simulator / 3D戦術シミュレーター
+---
 
-Interactive 3D demonstrations of common mistakes and correct techniques  
+## 🌟 Features / 特徴
 
-Multi-angle camera views with smooth transitions  
+### 3D Tactics Simulator / 3D戦術シミュレーター
+- Interactive 3D demonstrations of common mistakes and correct techniques  
+- Multi-angle camera views with smooth transitions  
+- Real-time animation playback and analysis  
 
-Real-time animation playback and analysis  
+- 一般的なミスと正しい技術のインタラクティブな3Dデモ  
+- スムーズな遷移によるマルチアングルカメラビュー  
+- リアルタイムアニメーション再生と分析  
 
-一般的なミスと正しい技術のインタラクティブな3Dデモ  
+### AI Player Assessor / AI選手評価システム
+- Data-driven player position recommendations  
+- Personalized training suggestions based on performance metrics  
+- Growth potential prediction and development tracking  
 
-スムーズな遷移によるマルチアングルカメラビュー  
+- データ駆動型の選手ポジション推薦  
+- パフォーマンス指標に基づく個別トレーニング提案  
+- 成長可能性予測と開発トラッキング  
 
-リアルタイムアニメーション再生と分析
+### Match Analysis Toolkit / 試合分析ツールキット
+- Computer vision-based player tracking  
+- Automatic tactical pattern recognition  
+- Performance metrics visualization and reporting  
 
+- コンピュータビジョンベースの選手トラッキング  
+- 自動戦術パターン認識  
+- パフォーマンス指標の可視化とレポート  
 
-AI Player Assessor / AI選手評価システム
+---
 
-Data-driven player position recommendations  
+## 🚀 Quick Start / クイックスタート
 
-Personalized training suggestions based on performance metrics  
+### Prerequisites / 前提条件
+**English:**
+- Python 3.8+  
+- Blender 3.0+  
+- Unity 2022+  
+- OpenCV 4.5+  
 
-Growth potential prediction and development tracking  
+**日本語:**
+- Python 3.8以上  
+- Blender 3.0以上  
+- Unity 2022以上  
+- OpenCV 4.5以上  
 
-データ駆動型の選手ポジション推薦  
-
-パフォーマンス指標に基づく個別トレーニング提案  
-
-成長可能性予測と開発トラッキング
-
-
-Match Analysis Toolkit / 試合分析ツールキット
-
-Computer vision-based player tracking  
-
-Automatic tactical pattern recognition  
-
-Performance metrics visualization and reporting  
-
-コンピュータビジョンベースの選手トラッキング  
-
-自動戦術パターン認識  
-
-パフォーマンス指標の可視化とレポート
-
-
-
-🚀 Quick Start / クイックスタート
-Prerequisites / 前提条件
-English:
-
-Python 3.8+  
-Blender 3.0+  
-Unity 2022+  
-OpenCV 4.5+
-
-日本語:
-
-Python 3.8以上  
-Blender 3.0以上  
-Unity 2022以上  
-OpenCV 4.5以上
-
-Installation / インストール
+### Installation / インストール
+```bash
 # Clone the repository / リポジトリをクローン
 git clone https://github.com/ShimotsukiHaruka/Rugby.git
 cd Rugby
 
 # Install Python dependencies / Python依存関係をインストール
 pip install -r requirements.txt
+```
 
-Basic Usage / 基本的な使い方
+### Basic Usage / 基本的な使い方
+1. **3D Pitch Generation / 3Dピッチ生成**
+   ```bash
+   # Generate standard rugby pitch / 標準ラグビーピッチを生成
+   python scripts/generate_pitch.py
+   ```
 
-3D Pitch Generation / 3Dピッチ生成
-# Generate standard rugby pitch / 標準ラグビーピッチを生成
-python scripts/generate_pitch.py
+2. **Player Assessment / 選手評価**
+   ```bash
+   # Analyze player data / 選手データを分析
+   python scripts/player_assessor.py --data player_data.csv
+   ```
 
+3. **Tactical Demo / 戦術デモ**
+   ```bash
+   # Launch 3D demonstration / 3Dデモを起動
+   python scripts/tactics_demo.py --scenario "lateral_running"
+   ```
 
-Player Assessment / 選手評価
-# Analyze player data / 選手データを分析
-python scripts/player_assessor.py --data player_data.csv
-
-
-Tactical Demo / 戦術デモ
-# Launch 3D demonstration / 3Dデモを起動
-python scripts/tactics_demo.py --scenario "lateral_running"
-
-
-
-📁 Project Structure / プロジェクト構造
+### 📁 Project Structure / プロジェクト構造
+```
 Rugby/
 ├── Part 1/3D Tactics Simulator/
 │   ├── Assets/
@@ -111,9 +106,12 @@ Rugby/
 │   ├── technical_specs/
 │   └── api_reference/
 └── README.md
+```
 
-🔧 Configuration / 設定
-Environment Variables / 環境変数
+### 🔧 Configuration / 設定
+
+#### Environment Variables / 環境変数
+```bash
 # Database / データベース
 export DATABASE_URL=postgresql://user:pass@localhost/rugby_db
 export BLENDER_PATH=/path/to/blender
@@ -121,8 +119,10 @@ export UNITY_PATH=/path/to/unity
 
 # API Keys / APIキー
 export OPENAI_API_KEY=your_key_here
+```
 
-Config File / 設定ファイル
+#### Config File / 設定ファイル
+```yaml
 # config/settings.yaml
 pitch:
   standard_length: 70
@@ -138,82 +138,65 @@ player_assessment:
 camera:
   default_angles: [45, 0, 45]
   transition_speed: 2.0
+```
 
+---
 
-🎯 Use Cases / ユースケース
-Coaches / コーチ向け
+## 🎯 Use Cases / ユースケース
 
-Training planning based on player assessment
+### Coaches / コーチ向け
+- Training planning based on player assessment
+- Match preparation and tactical analysis
+- Player development tracking
 
-Match preparation and tactical analysis
+- 選手評価に基づく練習計画
+- 試合準備と戦術分析
+- 選手育成の進捗管理
 
-Player development tracking
+### Players / 選手向け
+- Skill improvement and personalized feedback
+- Position optimization
+- Performance tracking
 
-選手評価に基づく練習計画
+- スキル向上と個別フィードバック
+- ポジション最適化
+- パフォーマンス追跡
 
-試合準備と戦術分析
+### Teams / チーム向け
+- Talent identification
+- Team balance analysis
+- Long-term planning
 
-選手育成の進捗管理
+- 才能発見
+- チームバランス分析
+- 長期計画
 
+---
 
-Players / 選手向け
+## 🤝 Contributing / コントリビューション
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
-Skill improvement and personalized feedback
+コントリビューションを歓迎します！詳細は[CONTRIBUTING.md](CONTRIBUTING.md)をご覧ください。
 
-Position optimization
+## 📊 Progress Tracking / 進捗状況
+- **Completed / 完了済み**: 3D pitch, basic player assessment, Streamlit data collection
+- **In Progress / 進行中**: Unity integration, advanced animation, computer vision tracking
+- **Planned / 計画中**: Mobile app, real-time match analysis, advanced AI recommendations
 
-Performance tracking
+## 📝 License / ライセンス
+MIT License - see [LICENSE](LICENSE) for details
 
-スキル向上と個別フィードバック
+MITライセンス - 詳細は[LICENSE](LICENSE)をご覧ください
 
-ポジション最適化
+## 🙏 Acknowledgments / 謝辞
+- **Mixamo**: 3D character animations
+- **Blender Foundation**: Open-source 3D suite
+- **Unity Technologies**: Interactive visualization engine
 
-パフォーマンス追跡
+- **Mixamo**: 高品質3Dキャラクターアニメーション
+- **Blender Foundation**: オープンソース3D創作ツール
+- **Unity Technologies**: インタラクティブ可視化エンジン
 
-
-Teams / チーム向け
-
-Talent identification
-
-Team balance analysis
-
-Long-term planning
-
-才能発見
-
-チームバランス分析
-
-長期計画
-
-
-
-🤝 Contributing / コントリビューション
-We welcome contributions! See CONTRIBUTING.md for details.
-コントリビューションを歓迎します！詳細はCONTRIBUTING.mdをご覧ください。
-📊 Progress Tracking / 進捗状況
-
-Completed / 完了済み: 3D pitch, basic player assessment, Streamlit data collection
-In Progress / 進行中: Unity integration, advanced animation, computer vision tracking
-Planned / 計画中: Mobile app, real-time match analysis, advanced AI recommendations
-
-📝 License / ライセンス
-MIT License - see LICENSE for details
-MITライセンス - 詳細はLICENSEをご覧ください
-🙏 Acknowledgments / 謝辞
-
-Mixamo: 3D character animations
-
-Blender Foundation: Open-source 3D suite
-
-Unity Technologies: Interactive visualization engine
-
-Mixamo: 高品質3Dキャラクターアニメーション
-
-Blender Foundation: オープンソース3D創作ツール
-
-Unity Technologies: インタラクティブ可視化エンジン
-
-
-📞 Contact / サポート
-English: xiaotianle.top | Discord: Join
-日本語: xiaotianle.top | Discord: 参加
+## 📞 Contact / サポート
+**English**: support@rugby-ai.com | [Discord: Join](https://discord.com/invite/your_invite_link)  
+**日本語**: support-ja@rugby-ai.com | [Discord: 参加](https://discord.com/invite/your_invite_link)
